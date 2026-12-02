@@ -1017,7 +1017,7 @@ function openStudentView(row) {
   const t = todayStr();   // 기록하기 화면: 도전 기간 안의 날짜로 보여 줌
   $("wDate").min = START; $("wDate").max = END; $("wDate").value = t < START ? START : t > END ? END : t;
   $("wErr").textContent = "";
-  renderAll(); selectTab("grow"); window.scrollTo(0, 0);
+  renderAll(); selectTab(viewFrom === "pick" ? "write" : "grow"); window.scrollTo(0, 0);   // 학생 입장은 기록하기부터
 }
 function closeStudentView() {
   if (!viewAs) return;
