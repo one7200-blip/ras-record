@@ -295,8 +295,9 @@ table.cls td.g.ok { color: var(--s); font-weight: 700; }
 .viewbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--ink); color: #fff; border-radius: 14px; padding: 10px 14px; margin-bottom: 14px; font-size: .92rem; }
 .viewbar .ghost { color: #fff; border-color: rgba(255,255,255,.5); }
 .viewbar .ghost:hover { color: #fff; border-color: #fff; }
-#app.viewing #tab-write, #app.viewing #logout, #app.viewing .goal button, #app.viewing #pSave { display: none; }
-#app.viewing .tabs { grid-template-columns: repeat(3, 1fr); }
+#app.viewing #logout, #app.viewing .goal button, #app.viewing #pSave { display: none; }
+#writeNote { display: none; }
+#app.viewing #writeNote { display: block; }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 99px; font-size: .95rem; z-index: 9; }
 @media (max-width: 420px) {
   .areas .hint { display: none; }
@@ -396,6 +397,7 @@ body{margin:0}
 
       <!-- WRITE -->
       <div id="pane-write" class="stack">
+        <div class="lockmsg" id="writeNote">📝 학생들이 RAS 활동을 기록하던 화면이에요. 도전 기간(10월 22일 ~ 11월 30일)이 끝나서 직접 눌러 볼 수는 있지만 <b>저장되지는 않아요.</b></div>
         <label class="f">날짜<input class="in" id="wDate" type="date" required></label>
         <div>
           <span class="lbl">어떤 활동을 했나요?</span>
@@ -627,6 +629,7 @@ function bindPicker(id, field) {
 bindPicker("wArea", "area"); bindPicker("wSlot", "slot"); bindPicker("wMood", "mood");
 
 $("wSave").addEventListener("click", async () => {
+  if (viewAs) { $("wErr").textContent = "보기용 화면이라 저장되지 않아요. 학생들은 도전 기간에 이 화면에서 기록을 남겼어요."; return; }
   const date = $("wDate").value, act = $("wAct").value.trim(), feel = $("wFeel").value.trim();
   const miss = [!date && "날짜", !pick.area && "활동 영역", !pick.slot && "시간", !act && "한 일", !feel && "느낀 점"].filter(Boolean);
   if (miss.length) { $("wErr").textContent = miss.join(", ") + "을(를) 채워 주세요."; return; }
@@ -1011,6 +1014,9 @@ function openStudentView(row) {
   $("viewBack").textContent = viewFrom === "pick" ? "← 처음으로" : "← 대시보드로 돌아가기";
   $("who").innerHTML = `${esc(maskName(me.name))}<small>${me.grade}학년 ${me.cls}반 ${me.num}번</small>`;
   $("lFilter").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === "all"));
+  const t = todayStr();   // 기록하기 화면: 도전 기간 안의 날짜로 보여 줌
+  $("wDate").min = START; $("wDate").max = END; $("wDate").value = t < START ? START : t > END ? END : t;
+  $("wErr").textContent = "";
   renderAll(); selectTab("grow"); window.scrollTo(0, 0);
 }
 function closeStudentView() {
