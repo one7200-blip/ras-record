@@ -242,6 +242,16 @@ table.cls td.g.ok { color: var(--s); font-weight: 700; }
 .hrow .hl { display: grid; grid-template-columns: 18px 1fr auto; gap: 6px; }
 .certs { display: grid; gap: 14px; }
 .rbadge { display: inline-block; font-family: var(--display); font-size: .82rem; background: var(--teal); color: #fff; border-radius: 99px; padding: 1px 9px; }
+/* Teacher dashboard entry on the first screen */
+.teacher-entry { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #fff6e0; border: 2.5px solid var(--gold); border-radius: 18px; padding: 14px 16px; }
+.te-text { display: grid; gap: 2px; min-width: 0; flex: 1 1 220px; }
+.te-text b { font-size: 1.2rem; color: #7a5a12; }
+.te-text span { font-size: .86rem; color: var(--muted); }
+.te-btn { background: var(--gold); color: #4a3505; border: 0; border-radius: 14px; padding: 11px 18px; font-family: var(--display); font-size: 1.05rem; box-shadow: 0 4px 0 #c98f1c; white-space: nowrap; }
+.te-btn:hover { filter: brightness(1.04); }
+.te-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #c98f1c; }
+@media (max-width: 420px) { .te-btn { width: 100%; } }
+
 /* Badge success stamp */
 .medal { position: relative; }
 .medal.big { grid-column: 1 / -1; }
@@ -308,7 +318,7 @@ body{margin:0}
     <!-- LOGIN -->
     <section id="login">
       <h2 style="text-align:center;font-size:1.5rem;margin-bottom:6px">나의 RAS 기록장 열기</h2>
-      <p style="text-align:center;color:var(--muted);margin:0 0 16px">학년, 반, 번호, 이름을 쓰면 내 기록이 계속 쌓여요.</p>
+      <p style="text-align:center;color:var(--muted);margin:0 0 16px">학년, 반, 번호를 고르면 그 친구의 RAS 기록을 볼 수 있어요.</p>
       <div class="intro" aria-hidden="true">
         <div class="area R"><span class="big">R</span><span class="en">Reading</span><span class="ko">독서</span></div>
         <div class="area A"><span class="big">A</span><span class="en">Art</span><span class="ko">예술문화</span></div>
@@ -316,17 +326,17 @@ body{margin:0}
       </div>
       <form id="loginForm" class="stack" autocomplete="off">
         <div class="row c4">
-          <label class="f">학년<input class="in" id="lgGrade" type="number" min="1" max="6" inputmode="numeric" required placeholder="3"></label>
-          <label class="f">반<input class="in" id="lgClass" type="number" min="1" max="30" inputmode="numeric" required placeholder="2"></label>
-          <label class="f">번호<input class="in" id="lgNum" type="number" min="1" max="60" inputmode="numeric" required placeholder="12"></label>
+          <label class="f">학년<select class="in" id="lgGrade"><option value="1">1학년</option><option value="2">2학년</option><option value="3" selected>3학년</option><option value="4">4학년</option><option value="5">5학년</option><option value="6">6학년</option></select></label>
+          <label class="f">반<select class="in" id="lgClass"><option value="">반 선택</option><option value="1">1반</option><option value="2">2반</option><option value="3">3반</option><option value="4">4반</option><option value="5">5반</option><option value="6">6반</option><option value="7">7반</option><option value="8">8반</option><option value="9">9반</option><option value="10">10반</option></select></label>
+          <label class="f">번호<select class="in" id="lgNum" disabled><option value="">반을 먼저 골라요</option></select></label>
         </div>
-        <label class="f">이름<input class="in" id="lgName" type="text" maxlength="20" required placeholder="홍길동"></label>
-        <label class="f">비밀번호<input class="in" id="lgPw" type="password" inputmode="numeric" maxlength="20" required placeholder="숫자 4자리 이상"></label>
-        <p style="margin:-6px 0 0;font-size:.82rem;color:var(--muted)">처음 들어올 때 쓴 비밀번호가 내 비밀번호가 돼요. 잊어버리면 선생님께 말씀드려요.</p>
         <div class="err" id="lgErr" role="alert"></div>
         <button class="cta" id="lgBtn" type="submit">들어가기</button>
       </form>
-      <p style="text-align:center;margin:14px 0 0" id="teacherEntry"><button class="tlink" type="button" id="toTeacher">선생님 대시보드로 가기 →</button></p>
+      <div class="teacher-entry" id="teacherEntry">
+        <div class="te-text"><b class="disp">👩‍🏫 선생님 대시보드</b><span>반 전체 목표 달성 현황과 학생별 기록을 한눈에 봐요</span></div>
+        <button class="te-btn" type="button" id="toTeacher">대시보드 보기 →</button>
+      </div>
     </section>
 
     <!-- TEACHER -->
@@ -353,7 +363,7 @@ body{margin:0}
 
     <!-- APP -->
     <section id="app" hidden>
-      <div class="viewbar" id="viewBar" hidden><span>👀 <b>선생님 보기</b> · <span id="viewWho"></span> 학생 화면이에요. 보기만 할 수 있어요.</span><button class="ghost" id="viewBack" type="button">← 대시보드로 돌아가기</button></div>
+      <div class="viewbar" id="viewBar" hidden><span>👀 <b id="viewLabel">선생님 보기</b> · <span id="viewWho"></span> 학생 화면이에요. 보기만 할 수 있어요.</span><button class="ghost" id="viewBack" type="button">← 대시보드로 돌아가기</button></div>
       <div class="hello">
         <div class="who" id="who"></div>
         <span style="display:flex;gap:6px;flex-wrap:wrap"><button class="ghost" id="logout" type="button">🏠 홈으로 가기</button></span>
@@ -497,6 +507,8 @@ const MEDALS = [
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/* 공개용: 이름 가운데 글자를 0으로 가림 (예: 길동우 → 길0우, 남궁민수 → 남00수). 저장된 이름은 그대로 */
+const maskName = n => { const c = [...String(n ?? "")]; return c.length <= 1 ? c.join("") : c.length === 2 ? c[0] + "0" : c[0] + "0".repeat(c.length - 2) + c[c.length - 1]; };
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const todayStr = () => ymd(new Date());
 const fmtDate = s => { const [y, m, d] = s.split("-").map(Number); const w = "일월화수목금토"[new Date(y, m - 1, d).getDay()]; return `${m}월 ${d}일 (${w})`; };
@@ -507,7 +519,8 @@ const periodOpen = () => todayStr() <= END;
 function toast(t) { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2800); }
 
 let me = null, token = null, records = [], myGoals = null, filter = "all", calMonth = null, pendingDelete = null;
-let viewAs = false, viewStash = null;   // 선생님이 학생 화면을 보는 중인지
+let viewAs = false, viewStash = null;   // 학생 화면을 보기 전용으로 보는 중인지
+let viewFrom = "teacher";               // "teacher": 대시보드에서 · "pick": 첫 화면에서 학년·반·번호를 골라서
 
 /* ---------- 나만의 목표 달성 계산 (도전 기간 안의 기록만 셈) ---------- */
 const toGoals = g => g ? { R: g.r_goal, A: g.a_goal, S: g.s_goal } : null;
@@ -554,7 +567,7 @@ async function loadAll() {
 }
 async function enterApp() {
   $("login").hidden = true; $("app").hidden = false;
-  $("who").innerHTML = `${esc(me.name)}<small>${me.grade}학년 ${me.cls}반 ${me.num}번</small>`;
+  $("who").innerHTML = `${esc(maskName(me.name))}<small>${me.grade}학년 ${me.cls}반 ${me.num}번</small>`;
   const t = todayStr();
   $("wDate").min = START; $("wDate").max = t < END ? t : END;
   $("wDate").value = t < START ? START : t > END ? END : t;
@@ -771,15 +784,49 @@ function selectTab(name) {
   ["plan", "write", "list", "grow"].forEach(p => $("pane-" + p).hidden = p !== name);
 }
 document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) selectTab(b.dataset.tab); });
-$("loginForm").addEventListener("submit", async e => {
+/* 학생 입장: 학년·반·번호를 고르면 그 학생 화면을 보기 전용으로 열어요 */
+const PICK = { g: 0, c: 0, data: null };
+async function fetchClass(g, c) {
+  if (!T.token && !(await autoTeacherLogin())) { const e = new Error("no_access"); e.code = "no_access"; throw e; }
+  try {
+    const [r, gl] = await Promise.all([
+      rpc("class_overview", { p_token: T.token, p_grade: g, p_cls: c }),
+      rpc("class_goals", { p_token: T.token, p_grade: g, p_cls: c }),
+    ]);
+    return { students: r.students || [], recs: (r.records || []).map(toRec), goals: Object.fromEntries((gl || []).map(x => [x.sk, toGoals(x)])) };
+  } catch (e) {
+    if (e.code === "not_logged_in") { T.token = null; ss.set("ras:tok", null); return fetchClass(g, c); }
+    throw e;
+  }
+}
+async function loadPickNums() {
+  const g = +$("lgGrade").value, c = +$("lgClass").value, sel = $("lgNum");
+  $("lgErr").textContent = ""; PICK.data = null;
+  if (!c) { sel.innerHTML = `<option value="">반을 먼저 골라요</option>`; sel.disabled = true; return; }
+  sel.innerHTML = `<option value="">불러오는 중…</option>`; sel.disabled = true;
+  try {
+    const d = await fetchClass(g, c);
+    if (+$("lgGrade").value !== g || +$("lgClass").value !== c) return;   // 그사이 다른 반을 고름
+    PICK.g = g; PICK.c = c; PICK.data = d;
+    const sts = [...d.students].sort((a, b) => a.num - b.num);
+    sel.innerHTML = sts.length ? `<option value="">번호 선택</option>` + sts.map(s => `<option value="${esc(s.key)}">${s.num}번 ${esc(maskName(s.name))}</option>`).join("")
+      : `<option value="">이 반에는 기록한 학생이 없어요</option>`;
+    sel.disabled = !sts.length;
+  } catch (e) {
+    sel.innerHTML = `<option value="">불러오지 못했어요</option>`;
+    $("lgErr").textContent = e.code === "no_access" ? "지금은 기록을 열 수 없어요. 선생님께 알려 주세요." : failMsg(e, "반 목록을 불러오지 못했어요");
+  }
+}
+$("lgGrade").addEventListener("change", loadPickNums);
+$("lgClass").addEventListener("change", loadPickNums);
+$("loginForm").addEventListener("submit", e => {
   e.preventDefault();
-  const g = +$("lgGrade").value, c = +$("lgClass").value, n = +$("lgNum").value, name = $("lgName").value.trim(), pw = $("lgPw").value.trim();
-  if (!g || !c || !n || !name || !pw) { $("lgErr").textContent = "학년, 반, 번호, 이름, 비밀번호를 모두 써 주세요."; return; }
-  if (pw.length < 4) { $("lgErr").textContent = "비밀번호는 4자리 이상으로 정해 주세요."; return; }
-  $("lgErr").textContent = ""; $("lgBtn").disabled = true; $("lgBtn").textContent = "여는 중…";
-  try { await login(g, c, n, name, pw); $("lgPw").value = ""; }
-  catch (err) { $("lgErr").textContent = err.code ? failMsg(err, "기록장을 열지 못했어요") : err.message; }
-  finally { $("lgBtn").disabled = false; $("lgBtn").textContent = "들어가기"; }
+  const key = $("lgNum").value;
+  if (!PICK.data || !key) { $("lgErr").textContent = "학년, 반, 번호를 모두 골라 주세요."; return; }
+  const st = PICK.data.students.find(s => s.key === key);
+  if (!st) return;
+  viewFrom = "pick";
+  openStudentView({ st, rs: PICK.data.recs.filter(r => r.sk === key), goal: PICK.data.goals[key] || null });
 });
 $("logout").addEventListener("click", () => {
   if (token) rpc("logout", { p_token: token }).catch(() => {});
@@ -797,7 +844,16 @@ function showTeacher(on) {
 }
 function teacherExpired() {
   T.token = null; ss.set("ras:tok", null); openTeacher();
-  $("tPwErr").textContent = "시간이 지나 다시 비밀번호를 입력해야 해요.";
+}
+/* 대시보드 비밀번호 없이 열기: 페이지가 선생님 비밀번호로 대신 로그인해요.
+   Supabase에서 선생님 비밀번호를 바꾸면 이 값도 같이 바꿔야 해요(안 바꾸면 비밀번호 입력 화면이 나와요). */
+const OPEN_TEACHER_PW = "7200";
+async function autoTeacherLogin() {
+  try {
+    const r = await rpc("teacher_login", { p_pw: OPEN_TEACHER_PW });
+    if (r?.token) { T.token = r.token; ss.set("ras:tok", T.token); return true; }
+  } catch (e) {}
+  return false;
 }
 $("tLock").addEventListener("submit", async e => {
   e.preventDefault();
@@ -809,10 +865,13 @@ $("tLock").addEventListener("submit", async e => {
     $("tPw").value = ""; $("tPwErr").textContent = ""; openTeacher();
   } catch (err) { $("tPwErr").textContent = NET_MSG; }
 });
-function openTeacher() {
+async function openTeacher() {
   showTeacher(true);
-  $("tLock").hidden = !!T.token; $("tMain").hidden = !T.token;
-  if (!T.token) { $("tPw").focus(); return; }
+  if (!T.token) {
+    $("tLock").hidden = true; $("tMain").hidden = true;
+    if (!(await autoTeacherLogin())) { $("tLock").hidden = false; $("tPw").focus(); return; }
+  }
+  $("tLock").hidden = true; $("tMain").hidden = false;
   let last = null; try { last = JSON.parse(localStorage.getItem("ras:tclass")); } catch (e) {}
   if (T.grade) loadClass(T.grade, T.cls);
   else if (last?.grade) { $("tGrade").value = last.grade; $("tClass").value = last.cls; loadClass(last.grade, last.cls); }
@@ -890,11 +949,11 @@ function renderTeacher() {
     </div>
 
     <div class="sec"><h3>목표를 아직 정하지 않은 학생 · ${noGoal.length}명</h3>
-      ${noGoal.length ? `<div class="quiet">${noGoal.map(r => `<span>${r.st.num}번 ${esc(r.st.name)}</span>`).join("")}</div>` : `<div class="msg">모든 학생이 목표를 정했어요!</div>`}
+      ${noGoal.length ? `<div class="quiet">${noGoal.map(r => `<span>${r.st.num}번 ${esc(maskName(r.st.name))}</span>`).join("")}</div>` : `<div class="msg">모든 학생이 목표를 정했어요!</div>`}
     </div>
 
     <div class="sec"><h3>최근 7일 기록이 없는 학생 · ${quietList.length}명</h3>
-      ${quietList.length ? `<div class="quiet">${quietList.map(r => `<span>${r.st.num}번 ${esc(r.st.name)}</span>`).join("")}</div>` : `<div class="msg">모든 학생이 이번 주에 기록을 남겼어요!</div>`}
+      ${quietList.length ? `<div class="quiet">${quietList.map(r => `<span>${r.st.num}번 ${esc(maskName(r.st.name))}</span>`).join("")}</div>` : `<div class="msg">모든 학생이 이번 주에 기록을 남겼어요!</div>`}
     </div>
 
     <div class="sec"><h3>학생별 목표 달성 현황</h3>
@@ -902,7 +961,7 @@ function renderTeacher() {
       <div class="tscroll"><table class="cls">
         <thead><tr><th>번호</th><th style="text-align:left">이름</th><th>R 독서</th><th>A 예술</th><th>S 스포츠</th><th>달성률</th><th>나만의 목표</th><th>최근 기록</th><th>학생 화면</th></tr></thead>
         <tbody>${rows.map(r => `<tr data-k="${esc(r.st.key)}" class="${T.sel === r.st.key ? "sel" : ""}" tabindex="0">
-            <td>${r.st.num}</td><td class="nm">${esc(r.st.name)}</td>
+            <td>${r.st.num}</td><td class="nm">${esc(maskName(r.st.name))}</td>
             ${cell(r, "R")}${cell(r, "A")}${cell(r, "S")}
             <td>${r.goal ? Math.round(r.p.pct * 100) + "%" : `<span style="color:var(--muted)">목표 없음</span>`}</td>
             <td>${r.p.all ? "🏆 달성" : r.goal ? `${r.p.nDone}/3` : "-"}</td>
@@ -911,12 +970,12 @@ function renderTeacher() {
       </table></div>
       <p style="font-size:.8rem;color:var(--muted);margin:6px 0 0">칸의 숫자는 ‘한 횟수/목표 횟수’예요. 학생 줄을 누르면 기록을 자세히 볼 수 있어요.</p>
       ${sel ? `<div class="tdetail">
-        <div class="hd"><h3 style="margin:0">${sel.st.num}번 ${esc(sel.st.name)} · ${sel.p.all ? "🏆 나만의 목표 달성" : sel.goal ? `목표 ${sel.p.nDone}/3 달성` : "목표 없음"}</h3>
+        <div class="hd"><h3 style="margin:0">${sel.st.num}번 ${esc(maskName(sel.st.name))} · ${sel.p.all ? "🏆 나만의 목표 달성" : sel.goal ? `목표 ${sel.p.nDone}/3 달성` : "목표 없음"}</h3>
           <span style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${
             T.ask === "pw" ? `<span style="font-size:.85rem">비밀번호를 초기화할까요?</span><button class="tlink" type="button" id="tPwYes" style="color:var(--a)">초기화</button><button class="tlink" type="button" id="tNo">취소</button>`
             : sel.st.hasPw ? `<button class="tlink" type="button" id="tPwAsk">비밀번호 초기화</button>` : `<span style="font-size:.85rem;color:var(--muted)">비밀번호 초기화됨</span>`
           }<button class="tlink" type="button" id="tClose">닫기</button></span></div>
-        <button type="button" class="cta" data-view="${esc(sel.st.key)}" style="margin-bottom:12px">👀 ${esc(sel.st.name)} 학생 화면으로 보기</button>
+        <button type="button" class="cta" data-view="${esc(sel.st.key)}" style="margin-bottom:12px">👀 ${esc(maskName(sel.st.name))} 학생 화면으로 보기</button>
         <div class="list">${sel.rs.length ? sorted(sel.rs).map(r => recHtml(r, false)).join("") : `<div class="empty">아직 남긴 기록이 없어요.</div>`}</div>
       </div>` : ""}
     </div>`;
@@ -947,8 +1006,10 @@ function openStudentView(row) {
   token = null; records = row.rs.slice(); myGoals = row.goal; filter = "all"; calMonth = null; pendingDelete = null;
   showTeacher(false);
   $("login").hidden = true; $("app").hidden = false; $("app").classList.add("viewing"); $("viewBar").hidden = false;
-  $("viewWho").textContent = `${me.grade}학년 ${me.cls}반 ${me.num}번 ${me.name}`;
-  $("who").innerHTML = `${esc(me.name)}<small>${me.grade}학년 ${me.cls}반 ${me.num}번</small>`;
+  $("viewWho").textContent = `${me.grade}학년 ${me.cls}반 ${me.num}번 ${maskName(me.name)}`;
+  $("viewLabel").textContent = viewFrom === "pick" ? "기록 보기" : "선생님 보기";
+  $("viewBack").textContent = viewFrom === "pick" ? "← 처음으로" : "← 대시보드로 돌아가기";
+  $("who").innerHTML = `${esc(maskName(me.name))}<small>${me.grade}학년 ${me.cls}반 ${me.num}번</small>`;
   $("lFilter").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === "all"));
   renderAll(); selectTab("grow"); window.scrollTo(0, 0);
 }
@@ -957,8 +1018,9 @@ function closeStudentView() {
   viewAs = false; $("app").classList.remove("viewing"); $("viewBar").hidden = true;
   ({ me, token, records, myGoals, filter } = viewStash); viewStash = null; calMonth = null;
   $("app").hidden = true;
-  if (me) { $("who").innerHTML = `${esc(me.name)}<small>${me.grade}학년 ${me.cls}반 ${me.num}번</small>`; renderAll(); }
+  if (me) { $("who").innerHTML = `${esc(maskName(me.name))}<small>${me.grade}학년 ${me.cls}반 ${me.num}번</small>`; renderAll(); }
   selectTab("write");
+  if (viewFrom === "pick") { viewFrom = "teacher"; $("login").hidden = false; window.scrollTo(0, 0); return; }
   openTeacher();
   setTimeout(() => $("tBody").querySelector(".tdetail")?.scrollIntoView({ block: "nearest" }), 50);
 }
@@ -967,10 +1029,8 @@ $("viewBack").addEventListener("click", closeStudentView);
 $("tBody").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("tr[data-k]")) e.target.click(); });
 
 /* ---------- 시작 ---------- */
-(() => {
-  const saved = ss.get("ras:sess");
-  if (saved?.token && saved?.me) { me = saved.me; token = saved.token; enterApp(); }
-})();
+/* 공개용: 이름·비밀번호 로그인 대신 학년·반·번호로 보기만 해요. 3학년이 기본으로 골라져 있어요. */
+ss.set("ras:sess", null);
 </script>
 </body>
 </html>
