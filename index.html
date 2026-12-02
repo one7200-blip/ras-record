@@ -242,6 +242,9 @@ table.cls td.g.ok { color: var(--s); font-weight: 700; }
 .hrow .hl { display: grid; grid-template-columns: 18px 1fr auto; gap: 6px; }
 .certs { display: grid; gap: 14px; }
 .rbadge { display: inline-block; font-family: var(--display); font-size: .82rem; background: var(--teal); color: #fff; border-radius: 99px; padding: 1px 9px; }
+.fixed-class { text-align: center; }
+.fixed-class .disp { display: inline-block; background: var(--teal); color: #fff; border-radius: 99px; padding: 6px 20px; font-size: 1.2rem; }
+
 /* Teacher dashboard entry on the first screen */
 .teacher-entry { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #fff6e0; border: 2.5px solid var(--gold); border-radius: 18px; padding: 14px 16px; }
 .te-text { display: grid; gap: 2px; min-width: 0; flex: 1 1 220px; }
@@ -318,18 +321,17 @@ body{margin:0}
     <!-- LOGIN -->
     <section id="login">
       <h2 style="text-align:center;font-size:1.5rem;margin-bottom:6px">나의 RAS 기록장 열기</h2>
-      <p style="text-align:center;color:var(--muted);margin:0 0 16px">학년, 반, 번호를 고르면 그 친구의 RAS 기록을 볼 수 있어요.</p>
+      <p style="text-align:center;color:var(--muted);margin:0 0 16px">번호를 고르면 그 친구의 RAS 기록을 볼 수 있어요.</p>
       <div class="intro" aria-hidden="true">
         <div class="area R"><span class="big">R</span><span class="en">Reading</span><span class="ko">독서</span></div>
         <div class="area A"><span class="big">A</span><span class="en">Art</span><span class="ko">예술문화</span></div>
         <div class="area S"><span class="big">S</span><span class="en">Sports</span><span class="ko">스포츠</span></div>
       </div>
       <form id="loginForm" class="stack" autocomplete="off">
-        <div class="row c4">
-          <label class="f">학년<select class="in" id="lgGrade"><option value="1">1학년</option><option value="2">2학년</option><option value="3" selected>3학년</option><option value="4">4학년</option><option value="5">5학년</option><option value="6">6학년</option></select></label>
-          <label class="f">반<select class="in" id="lgClass"><option value="">반 선택</option><option value="1">1반</option><option value="2">2반</option><option value="3">3반</option><option value="4">4반</option><option value="5">5반</option><option value="6">6반</option><option value="7">7반</option><option value="8">8반</option><option value="9">9반</option><option value="10">10반</option></select></label>
-          <label class="f">번호<select class="in" id="lgNum" disabled><option value="">반을 먼저 골라요</option></select></label>
-        </div>
+        <!-- 공개용: 3학년 4반으로 고정 -->
+        <input type="hidden" id="lgGrade" value="3"><input type="hidden" id="lgClass" value="4">
+        <div class="fixed-class"><span class="disp">3학년 4반</span></div>
+        <label class="f">번호<select class="in" id="lgNum" disabled><option value="">불러오는 중…</option></select></label>
         <div class="err" id="lgErr" role="alert"></div>
         <button class="cta" id="lgBtn" type="submit">들어가기</button>
       </form>
@@ -817,8 +819,6 @@ async function loadPickNums() {
     $("lgErr").textContent = e.code === "no_access" ? "지금은 기록을 열 수 없어요. 선생님께 알려 주세요." : failMsg(e, "반 목록을 불러오지 못했어요");
   }
 }
-$("lgGrade").addEventListener("change", loadPickNums);
-$("lgClass").addEventListener("change", loadPickNums);
 $("loginForm").addEventListener("submit", e => {
   e.preventDefault();
   const key = $("lgNum").value;
@@ -874,7 +874,7 @@ async function openTeacher() {
   $("tLock").hidden = true; $("tMain").hidden = false;
   let last = null; try { last = JSON.parse(localStorage.getItem("ras:tclass")); } catch (e) {}
   if (T.grade) loadClass(T.grade, T.cls);
-  else if (last?.grade) { $("tGrade").value = last.grade; $("tClass").value = last.cls; loadClass(last.grade, last.cls); }
+  else { const g = last?.grade || 3, c = last?.cls || 4; $("tGrade").value = g; $("tClass").value = c; loadClass(g, c); }   // 처음엔 3학년 4반
   clearInterval(T.timer);
   T.timer = setInterval(() => { if (T.grade && !document.hidden) loadClass(T.grade, T.cls, true); }, 60000);
 }
@@ -1029,8 +1029,9 @@ $("viewBack").addEventListener("click", closeStudentView);
 $("tBody").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("tr[data-k]")) e.target.click(); });
 
 /* ---------- 시작 ---------- */
-/* 공개용: 이름·비밀번호 로그인 대신 학년·반·번호로 보기만 해요. 3학년이 기본으로 골라져 있어요. */
+/* 공개용: 이름·비밀번호 로그인 대신 3학년 4반 번호만 골라 보기만 해요. */
 ss.set("ras:sess", null);
+loadPickNums();
 </script>
 </body>
 </html>
